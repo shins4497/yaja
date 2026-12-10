@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1학년 자율학습 출석 체크</title>
+  <style>
+    :root {
+      --forest: #123126;
+      --forest-mid: #1d4d3c;
+      --emerald: #1f7a5c;
+      --emerald-dark: #155c44;
+      --sage-bg: #e1f3ec;
+      --amber: #c96a1b;
+      --danger: #b91c1c;
+      --ink: #182b24;
+      --muted: #4b665c;
+      --line: #c4d8cf;
+      --bg: #eef5f1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mast {
+      background: linear-gradient(120deg, #102a20, #1b4938 62%, #296b53);
+      color: #fff;
+      padding: 22px 20px 26px;
+      border-bottom: 3px solid #6ec9a7;
+      text-align: center;
+    }
+    .mast h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .mast p {
+      margin: 0;
+      color: #d4ebe1;
+      font-size: 14px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #c2d6cd;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px #16382b0c;
+      margin-bottom: 18px;
+    }
+
+    .session-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: #f2f8f5;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #c6ddd3;
+    }
+    .session-row label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--forest-mid);
+    }
+    .session-row input, .session-row select {
+      border: 1px solid #adc7bc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-weight: 700;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .input-box {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .input-box label {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--forest);
+      margin-bottom: 8px;
+    }
+    .id-input {
+      width: 100%;
+      font-size: 32px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 6px;
+      padding: 14px 12px;
+      border: 2px solid #8ebba8;
+      border-radius: 14px;
+      background: #f9fcfa;
+      color: var(--forest);
+    }
+    .id-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+      background: #fff;
+      box-shadow: 0 0 0 4px #1f7a5c22;
+    }
+
+    .preview-banner {
+      min-height: 58px;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      background: #f1f6f4;
+      color: var(--muted);
+      border: 1px dashed #b9d0c6;
+      text-align: center;
+    }
+    .preview-banner.matched {
+      background: var(--sage-bg);
+      color: var(--forest);
+      border: 1.5px solid var(--emerald);
+    }
+    .preview-banner.invalid {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1.5px solid #fca5a5;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--emerald);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px #1f7a5c33;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--emerald-dark); }
+    .submit-btn:active:not(:disabled) { transform: scale(0.99); }
+    .submit-btn:disabled {
+      background: #9bb8ac;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .status-toast {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: center;
+      display: none;
+    }
+    .status-toast.ok {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .status-toast.warn {
+      display: block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .status-toast.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .recent-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--forest-mid);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .recent-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #f5faf7;
+      border: 1px solid #d1e3db;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .recent-item span.time {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="mast">
+    <h1>1학년 자율학습 출석 체크</h1>
+    <p>본인 학번 5자리를 입력하고 출석 확인 버튼을 누르세요.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="session-row">
+        <label>출석 날짜
+          <input type="date" id="attendDate">
+        </label>
+        <label>자율학습 구분
+          <select id="attendSession">
+            <option value="야간 1교시">야간 1교시</option>
+            <option value="야간 2교시">야간 2교시</option>
+            <option value="방과후 자습">방과후 자습</option>
+            <option value="주말·공휴일 자습">주말·공휴일 자습</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="input-box">
+        <label for="studentIdInput">학번 5자리 입력 (예: 10101)</label>
+        <input type="tel" id="studentIdInput" class="id-input" maxlength="5" inputmode="numeric" placeholder="10101" autocomplete="off" autofocus>
+      </div>
+
+      <div id="previewBanner" class="preview-banner">
+        학번 5자리를 입력하면 이름이 자동으로 표시됩니다.
+      </div>
+
+      <button type="button" id="submitBtn" class="submit-btn" disabled onclick="submitAttendance()">
+        출석 체크하기
+      </button>
+
+      <div id="statusToast" class="status-toast"></div>
+    </section>
+
+    <section class="card" style="padding:18px 20px;">
+      <div class="recent-title">
+        <span>이 기기 최근 출석 완료 내역</span>
+        <span id="recentCount" style="color:var(--emerald);">0명</span>
+      </div>
+      <ul id="recentList" class="recent-list">
+        <li style="color:var(--muted); font-size:13px; text-align:center; padding:10px 0;">아직 출석 기록이 없습니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwI_qAkWRj54BUXyOfQUdDb1vKkTJzgdmLaWKHaHHPK4e7cL0cjJpUg0dJVmOwik_wA/exec';
+
+    const STUDENTS = {
+      "10101": "강연서", "10102": "강예빈", "10103": "권서은", "10104": "김나희", "10105": "김도희",
+      "10106": "김소율", "10108": "김주하", "10109": "김지유", "10110": "노혜원", "10111": "양하영",
+      "10112": "오예린", "10114": "유은우", "10115": "유지영", "10116": "윤혜령", "10117": "이도경",
+      "10118": "이라희", "10119": "이하영", "10120": "장은우", "10121": "전지해", "10122": "정서경",
+      "10123": "정윤성", "10124": "정태은", "10125": "차세림", "10126": "최동이", "10127": "최윤",
+      "10128": "김민",
+      "10201": "강보은", "10202": "고예린", "10203": "곽채윤", "10204": "김가희", "10205": "김나현",
+      "10206": "김다은", "10207": "김도영", "10208": "김부성", "10209": "김유진", "10210": "김은조",
+      "10211": "김태희", "10212": "김현서", "10213": "박서경", "10214": "박하랑", "10215": "성예나",
+      "10216": "안지민", "10217": "양지아", "10218": "엄지인", "10219": "염가현", "10220": "윤하은",
+      "10221": "이가현", "10222": "이서은", "10223": "이시연", "10224": "임지유", "10225": "조은빈",
+      "10226": "조하진", "10227": "최승희", "10228": "최하은",
+      "10301": "김도윤", "10302": "김서연", "10303": "김유이", "10304": "김태리", "10305": "김하연",
+      "10306": "김하윤", "10307": "박예슬", "10308": "배서영", "10309": "배소정", "10310": "백가연",
+      "10311": "성여원", "10312": "신아현", "10313": "오수빈", "10314": "원서연", "10315": "이소연",
+      "10316": "이예림", "10317": "임서진", "10318": "장서현", "10319": "장준희", "10320": "전예슬",
+      "10321": "정하음", "10322": "정한나", "10323": "정회영", "10324": "최예은", "10325": "한지민",
+      "10326": "허윤아", "10327": "황선주", "10328": "신규미",
+      "10401": "강은솔", "10402": "김서연", "10403": "김율", "10404": "김지은", "10405": "나여원",
+      "10406": "노지인", "10407": "문하은", "10408": "박다은", "10409": "박지율", "10410": "백지윤",
+      "10411": "설다윤", "10412": "신지윤", "10413": "안시연", "10414": "양은수", "10415": "이서윤",
+      "10416": "이안나", "10417": "이은경", "10418": "정수민", "10419": "정주원", "10420": "조윤서",
+      "10421": "조은빈", "10422": "주서영", "10423": "최여진", "10424": "한가은", "10425": "한해인",
+      "10426": "허예림", "10427": "홍지아", "10428": "윤현지",
+      "10501": "김도경", "10502": "김서현", "10503": "김세은", "10505": "김주아", "10506": "김태희",
+      "10507": "김혜원", "10508": "김효민", "10509": "문규리", "10510": "문하람", "10511": "박채은",
+      "10512": "박현경", "10513": "배소율", "10514": "배은솔", "10515": "변정현", "10516": "오현경",
+      "10517": "유서연", "10518": "이서인", "10519": "이서현", "10520": "이예은", "10521": "장나린",
+      "10522": "전서연", "10523": "조연서", "10524": "조혜원", "10525": "최이나", "10526": "하예린",
+      "10527": "홍승예", "10528": "강서현", "10529": "노유현",
+      "10601": "김동휘", "10602": "김영욱", "10603": "김주혁", "10605": "김한비", "10606": "류승민",
+      "10607": "박건우", "10608": "박준희", "10609": "박지호", "10610": "서태인", "10611": "성지호",
+      "10613": "신지원", "10614": "안준", "10615": "유용준", "10616": "유진규", "10617": "이도윤",
+      "10618": "이도현", "10619": "이서준", "10620": "이지후", "10621": "임빛", "10622": "장경완",
+      "10623": "정수인", "10624": "정지현", "10625": "최부건", "10626": "정율호",
+      "10701": "강혜성", "10702": "곽치훈", "10704": "김건영", "10705": "김건형", "10706": "김태민",
+      "10707": "김한결", "10708": "마준성", "10709": "맥두걸알렉산더로언", "10710": "박서준", "10711": "박승효",
+      "10712": "박태겸", "10713": "송승현", "10714": "양지산", "10715": "오태경", "10716": "이승헌",
+      "10717": "이예승", "10718": "이윤수", "10719": "이정운", "10720": "이현명", "10721": "장민혁",
+      "10722": "장은찬", "10723": "차재민", "10724": "최훈석", "10725": "허민규", "10726": "황인성",
+      "10801": "김관희", "10802": "김동현", "10803": "김무정", "10804": "김의린", "10805": "김주완",
+      "10806": "박건형", "10807": "박도원", "10808": "박로운", "10810": "배찬혁", "10811": "송건준",
+      "10812": "안호", "10813": "유태민", "10814": "이서준", "10815": "이수성", "10816": "이윤산",
+      "10817": "이충현", "10818": "임건우", "10819": "임도윤", "10820": "장연우", "10821": "정회운",
+      "10822": "조은성", "10824": "최지승", "10825": "하재후", "10826": "조서현", "10827": "박건우",
+      "10901": "강민준", "10902": "구명규", "10903": "권남균", "10904": "김도윤", "10905": "김승준",
+      "10906": "김연우", "10907": "김한결", "10908": "김회성", "10910": "박세종", "10911": "배용민",
+      "10912": "배지후", "10913": "서주한", "10914": "양태원", "10915": "유건우", "10916": "이승훈",
+      "10917": "이완", "10918": "이정우", "10919": "이하율", "10920": "장민호", "10921": "정이안",
+      "10922": "조승윤", "10923": "차수한", "10924": "홍승우", "10925": "황유빈",
+      "11001": "김민재", "11002": "김성현", "11003": "박건후", "11004": "박준서", "11005": "박지성",
+      "11006": "배아로", "11008": "송태민", "11009": "신민수", "11010": "윤명근", "11011": "윤성하",
+      "11012": "이서준", "11013": "이성윤", "11014": "이재표", "11015": "장도윤", "11016": "정문교",
+      "11017": "정한결", "11018": "제갈은우", "11019": "최동원", "11020": "최시우", "11021": "최하민",
+      "11022": "한건희", "11023": "홍주환", "11024": "황동연", "11025": "황정훈"
+    };
+
+    const recentLogs = [];
+    const idInput = document.getElementById('studentIdInput');
+    const previewBanner = document.getElementById('previewBanner');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusToast = document.getElementById('statusToast');
+
+    function init() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('attendDate').value = `${yyyy}-${mm}-${dd}`;
+
+      idInput.addEventListener('input', handleIdChange);
+      idInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !submitBtn.disabled) {
+          submitAttendance();
+        }
+      });
+    }
+
+    function handleIdChange() {
+      const clean = idInput.value.replace(/[^0-9]/g, '');
+      idInput.value = clean;
+      statusToast.className = 'status-toast';
+
+      if (clean.length < 5) {
+        previewBanner.className = 'preview-banner';
+        previewBanner.textContent = '학번 5자리를 입력하면 이름이 자동으로 표시됩니다.';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const name = STUDENTS[clean];
+      if (name) {
+        const cls = parseInt(clean.substring(1, 3), 10);
+        const num = parseInt(clean.substring(3, 5), 10);
+        previewBanner.className = 'preview-banner matched';
+        previewBanner.textContent = `1학년 ${cls}반 ${num}번 · ${name}`;
+        submitBtn.disabled = false;
+      } else {
+        previewBanner.className = 'preview-banner invalid';
+        previewBanner.textContent = `등록되지 않은 학번(${clean})입니다. 다시 확인해 주세요.`;
+        submitBtn.disabled = true;
+      }
+    }
+
+    async function submitAttendance() {
+      const studentId = idInput.value.trim();
+      const studentName = STUDENTS[studentId];
+      if (!studentName) return;
+
+      const date = document.getElementById('attendDate').value;
+      const session = document.getElementById('attendSession').value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '출석 기록 중...';
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ date, session, studentId, studentName })
+        });
+
+        const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        showToast('ok', `✅ [${studentId} ${studentName}] ${session} 출석이 완료되었습니다!`);
+
+        recentLogs.unshift({ studentId, studentName, session, timeStr });
+        renderRecent();
+
+        idInput.value = '';
+        previewBanner.className = 'preview-banner';
+        previewBanner.textContent = '다음 학생 학번 5자리를 입력해 주세요.';
+        submitBtn.textContent = '출석 체크하기';
+        idInput.focus();
+      } catch (err) {
+        showToast('err', '전송 오류가 발생했습니다. 네트워크를 확인 후 다시 시도해 주세요.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '출석 체크하기';
+      }
+    }
+
+    function showToast(type, msg) {
+      statusToast.className = `status-toast ${type}`;
+      statusToast.textContent = msg;
+    }
+
+    function renderRecent() {
+      const listEl = document.getElementById('recentList');
+      document.getElementById('recentCount').textContent = `${recentLogs.length}명`;
+      listEl.innerHTML = recentLogs.map(item => `
+        <li class="recent-item">
+          <span><strong>${item.studentId} ${item.studentName}</strong> (${item.session})</span>
+          <span class="time">${item.timeStr}</span>
+        </li>
+      `).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,9 +1,9 @@
-<index html>
+<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>1학년 자율학습 출석 체크</title>
+  <title>1학년 자율학습 출석 체크 및 현황부</title>
   <style>
     :root {
       --forest: #123126;
@@ -12,6 +12,7 @@
       --emerald-dark: #155c44;
       --sage-bg: #e1f3ec;
       --amber: #c96a1b;
+      --amber-dark: #a6520e;
       --danger: #b91c1c;
       --ink: #182b24;
       --muted: #4b665c;
@@ -26,51 +27,100 @@
       color: var(--ink);
       font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
 
+    button, input, select { font: inherit; }
+
+    /* 상단 헤더 */
     .mast {
       background: linear-gradient(120deg, #102a20, #1b4938 62%, #296b53);
       color: #fff;
       padding: 22px 20px 26px;
       border-bottom: 3px solid #6ec9a7;
-      text-align: center;
+    }
+    .mast-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
     .mast h1 {
-      margin: 0 0 6px;
-      font-size: clamp(22px, 4vw, 30px);
+      margin: 0 0 4px;
+      font-size: clamp(21px, 3.5vw, 28px);
       font-weight: 800;
       letter-spacing: -0.6px;
     }
     .mast p {
       margin: 0;
       color: #d4ebe1;
-      font-size: 14px;
+      font-size: 13.5px;
     }
+    .mast-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-pdf {
+      background: var(--amber);
+      color: #fff;
+      border: 1px solid var(--amber-dark);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-pdf:hover { background: var(--amber-dark); }
+    .btn-reset {
+      background: #ffffff1f;
+      color: #fff;
+      border: 1px solid #ffffff55;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #ffffff33; }
 
+    /* 메인 레이아웃 */
     .container {
-      width: 100%;
-      max-width: 540px;
-      margin: 24px auto 40px;
+      max-width: 960px;
+      margin: 22px auto 48px;
       padding: 0 16px;
-      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
     }
 
     .card {
       background: #fff;
       border: 1px solid #c2d6cd;
       border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 8px 24px #16382b0c;
-      margin-bottom: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 8px 24px #16382b0a;
     }
 
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--forest);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 날짜 및 교시 선택 */
     .session-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       background: #f2f8f5;
       padding: 12px;
       border-radius: 12px;
@@ -88,19 +138,19 @@
       border: 1px solid #adc7bc;
       border-radius: 8px;
       padding: 8px 10px;
-      font: inherit;
       font-weight: 700;
       background: #fff;
       color: var(--ink);
     }
 
+    /* 학번 입력 영역 */
     .input-box {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .input-box label {
       display: block;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--forest);
       margin-bottom: 8px;
@@ -111,7 +161,7 @@
       font-weight: 900;
       text-align: center;
       letter-spacing: 6px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       border: 2px solid #8ebba8;
       border-radius: 14px;
       background: #f9fcfa;
@@ -125,14 +175,14 @@
     }
 
     .preview-banner {
-      min-height: 58px;
+      min-height: 54px;
       border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       background: #f1f6f4;
       color: var(--muted);
@@ -152,19 +202,18 @@
 
     .submit-btn {
       width: 100%;
-      padding: 16px;
-      font-size: 18px;
+      padding: 15px;
+      font-size: 17.5px;
       font-weight: 800;
       color: #fff;
       background: var(--emerald);
       border: none;
-      border-radius: 14px;
+      border-radius: 13px;
       cursor: pointer;
       box-shadow: 0 6px 16px #1f7a5c33;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.15s;
     }
     .submit-btn:hover:not(:disabled) { background: var(--emerald-dark); }
-    .submit-btn:active:not(:disabled) { transform: scale(0.99); }
     .submit-btn:disabled {
       background: #9bb8ac;
       box-shadow: none;
@@ -172,84 +221,219 @@
     }
 
     .status-toast {
-      margin-top: 14px;
-      padding: 12px 14px;
+      margin-top: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       text-align: center;
       display: none;
     }
-    .status-toast.ok {
-      display: block;
-      background: #dcfce7;
-      color: #14532d;
-      border: 1px solid #86efac;
-    }
-    .status-toast.warn {
-      display: block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-    .status-toast.err {
-      display: block;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-    }
+    .status-toast.ok { display: block; background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .status-toast.warn { display: block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .status-toast.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    .recent-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--forest-mid);
-      margin: 0 0 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .recent-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-    .recent-item {
+    /* 반별 출석 현황 그리드 (1~10반) */
+    .total-summary {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      border-radius: 9px;
-      background: #f5faf7;
-      border: 1px solid #d1e3db;
-      font-size: 13.5px;
-      font-weight: 700;
+      background: var(--forest-mid);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
     }
-    .recent-item span.time {
-      font-size: 12px;
+    .total-summary span { font-size: 13.5px; color: #d4ebe1; font-weight: 700; }
+    .total-summary strong { font-size: 20px; font-weight: 900; }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .class-box {
+      border: 1.5px solid #c6ddd3;
+      border-radius: 11px;
+      padding: 9px 6px;
+      text-align: center;
+      background: #f8fcfa;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .class-box:hover { border-color: var(--emerald); background: #eaf5f0; }
+    .class-box.active {
+      border-color: var(--emerald);
+      background: var(--sage-bg);
+      box-shadow: 0 2px 8px #1f7a5c22;
+    }
+    .class-box .c-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--forest-mid);
+    }
+    .class-box .c-count {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--emerald-dark);
+      margin-top: 2px;
+    }
+    .class-box .c-sub {
+      display: block;
+      font-size: 11px;
       color: var(--muted);
+    }
+
+    /* 출석자 명단 테이블 */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .filter-reset-btn {
+      background: #eef5f1;
+      border: 1px solid #b8d0c6;
+      color: var(--forest-mid);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .table-wrap {
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid #cde0d8;
+      border-radius: 11px;
+    }
+    table.att-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: center;
+    }
+    table.att-table th {
+      position: sticky;
+      top: 0;
+      background: #e6f2ec;
+      color: var(--forest);
+      font-weight: 800;
+      padding: 8px 6px;
+      border-bottom: 1px solid #bdd4ca;
+    }
+    table.att-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #e6f0ec;
       font-weight: 600;
+    }
+    table.att-table tr:last-child td { border-bottom: none; }
+
+    /* PDF 저장 / A4 인쇄 전용 스타일 */
+    .print-only-header { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; font-size: 12px; }
+      .mast, .no-print, .filter-reset-btn { display: none !important; }
+      .container {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .print-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #123126;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .total-summary {
+        background: #1d4d3c !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .class-grid {
+        grid-template-columns: repeat(5, 1fr) !important;
+        gap: 6px !important;
+      }
+      .class-box {
+        border: 1px solid #94a3b8 !important;
+        background: #f8fafc !important;
+        padding: 6px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+        border: 1px solid #94a3b8 !important;
+      }
+      table.att-table th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table.att-table td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 5px 6px !important;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .container { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
   <header class="mast">
-    <h1>1학년 자율학습 출석 체크</h1>
-    <p>본인 학번 5자리를 입력하고 출석 확인 버튼을 누르세요.</p>
+    <div class="mast-inner">
+      <div>
+        <h1>1학년 자율학습 출석 체크</h1>
+        <p>학번 5자리 입력 시 자동 확인 · Google 시트 실시간 연동 · 반별 현황 및 PDF 출력</p>
+      </div>
+      <div class="mast-actions">
+        <button type="button" class="btn-pdf" onclick="exportToPDF()">PDF 저장 / 인쇄</button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
-    <section class="card">
+    <!-- 인쇄/PDF 저장 시 상단 제목 영역 -->
+    <div class="print-only-header">
+      <div>
+        <h2 style="margin:0; font-size:20px; color:#123126;">1학년 자율학습 출석부</h2>
+        <div id="printSubTitle" style="font-size:13px; font-weight:700; color:#1d4d3c; margin-top:4px;"></div>
+      </div>
+      <div style="font-size:11.5px; color:#4b665c;">출력일시: <span id="printTimestamp"></span></div>
+    </div>
+
+    <!-- 왼쪽: 학생 출석 입력 카드 (인쇄 시 숨김) -->
+    <section class="card no-print">
+      <h2 class="section-title">학생 출석 입력</h2>
+
       <div class="session-row">
         <label>출석 날짜
-          <input type="date" id="attendDate">
+          <input type="date" id="attendDate" onchange="onFilterContextChange()">
         </label>
         <label>자율학습 구분
-          <select id="attendSession">
+          <select id="attendSession" onchange="onFilterContextChange()">
             <option value="야간 1교시">야간 1교시</option>
             <option value="야간 2교시">야간 2교시</option>
             <option value="방과후 자습">방과후 자습</option>
@@ -274,19 +458,47 @@
       <div id="statusToast" class="status-toast"></div>
     </section>
 
-    <section class="card" style="padding:18px 20px;">
-      <div class="recent-title">
-        <span>이 기기 최근 출석 완료 내역</span>
-        <span id="recentCount" style="color:var(--emerald);">0명</span>
+    <!-- 오른쪽: 반별 현황 및 출석자 명단 (PDF 출력 대상) -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>반별 출석 현황 (1반~10반)</span>
+        <span id="currentSessionLabel" style="font-size:13px; color:var(--emerald);"></span>
+      </h2>
+
+      <div class="total-summary">
+        <span>선택 날짜·교시 전체 출석 인원</span>
+        <strong id="totalCountDisplay">0 / 260명</strong>
       </div>
-      <ul id="recentList" class="recent-list">
-        <li style="color:var(--muted); font-size:13px; text-align:center; padding:10px 0;">아직 출석 기록이 없습니다.</li>
-      </ul>
+
+      <!-- 1반~10반 반별 인원 카드 -->
+      <div class="class-grid" id="classGrid"></div>
+
+      <div class="filter-bar">
+        <span id="listFilterLabel">전체 반 출석 명단 (학번순)</span>
+        <button type="button" id="clearFilterBtn" class="filter-reset-btn" style="display:none;" onclick="setClassFilter(null)">전체 반 보기</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="att-table">
+          <thead>
+            <tr>
+              <th style="width:12%;">연번</th>
+              <th style="width:16%;">반</th>
+              <th style="width:20%;">학번</th>
+              <th style="width:22%;">성명</th>
+              <th style="width:18%;">출석시각</th>
+              <th style="width:12%;">확인</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <script>
     const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwI_qAkWRj54BUXyOfQUdDb1vKkTJzgdmLaWKHaHHPK4e7cL0cjJpUg0dJVmOwik_wA/exec';
+    const LOCAL_STORAGE_KEY = 'grade1_attendance_records_v1';
 
     const STUDENTS = {
       "10101": "강연서", "10102": "강예빈", "10103": "권서은", "10104": "김나희", "10105": "김도희",
@@ -346,7 +558,17 @@
       "11022": "한건희", "11023": "홍주환", "11024": "황동연", "11025": "황정훈"
     };
 
-    const recentLogs = [];
+    // 반별 재적 인원(총원) 자동 계산
+    const CLASS_TOTALS = {};
+    for (let c = 1; c <= 10; c++) CLASS_TOTALS[c] = 0;
+    Object.keys(STUDENTS).forEach(id => {
+      const cls = parseInt(id.substring(1, 3), 10);
+      if (CLASS_TOTALS[cls] !== undefined) CLASS_TOTALS[cls]++;
+    });
+
+    let allRecords = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+    let selectedClassFilter = null;
+
     const idInput = document.getElementById('studentIdInput');
     const previewBanner = document.getElementById('previewBanner');
     const submitBtn = document.getElementById('submitBtn');
@@ -365,6 +587,19 @@
           submitAttendance();
         }
       });
+
+      renderDashboard();
+    }
+
+    function onFilterContextChange() {
+      selectedClassFilter = null;
+      statusToast.className = 'status-toast';
+      renderDashboard();
+    }
+
+    function setClassFilter(clsNum) {
+      selectedClassFilter = (selectedClassFilter === clsNum) ? null : clsNum;
+      renderDashboard();
     }
 
     function handleIdChange() {
@@ -400,6 +635,21 @@
 
       const date = document.getElementById('attendDate').value;
       const session = document.getElementById('attendSession').value;
+      const cls = parseInt(studentId.substring(1, 3), 10);
+
+      // 동일 날짜·교시·학번 중복 체크
+      const alreadyChecked = allRecords.some(
+        r => r.date === date && r.session === session && r.studentId === studentId
+      );
+      if (alreadyChecked) {
+        showToast('warn', `⚠️ [${studentId} ${studentName}] 학생은 이미 ${session} 출석이 완료되었습니다.`);
+        idInput.value = '';
+        previewBanner.className = 'preview-banner';
+        previewBanner.textContent = '다음 학생 학번 5자리를 입력해 주세요.';
+        submitBtn.disabled = true;
+        idInput.focus();
+        return;
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = '출석 기록 중...';
@@ -412,11 +662,15 @@
           body: JSON.stringify({ date, session, studentId, studentName })
         });
 
-        const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        showToast('ok', `✅ [${studentId} ${studentName}] ${session} 출석이 완료되었습니다!`);
+        const timeStr = new Date().toLocaleTimeString('ko-KR', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
 
-        recentLogs.unshift({ studentId, studentName, session, timeStr });
-        renderRecent();
+        allRecords.push({ date, session, cls, studentId, studentName, timeStr });
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allRecords));
+
+        showToast('ok', `✅ [${studentId} ${studentName}] ${session} 출석이 완료되었습니다!`);
+        renderDashboard();
 
         idInput.value = '';
         previewBanner.className = 'preview-banner';
@@ -430,20 +684,89 @@
       }
     }
 
+    function renderDashboard() {
+      const date = document.getElementById('attendDate').value;
+      const session = document.getElementById('attendSession').value;
+
+      document.getElementById('currentSessionLabel').textContent = `${date} · ${session}`;
+
+      const currentList = allRecords.filter(r => r.date === date && r.session === session);
+      document.getElementById('totalCountDisplay').textContent = `${currentList.length} / ${Object.keys(STUDENTS).length}명`;
+
+      // 반별 인원 집계 (1~10반)
+      const classCounts = {};
+      for (let c = 1; c <= 10; c++) classCounts[c] = 0;
+      currentList.forEach(r => {
+        if (classCounts[r.cls] !== undefined) classCounts[r.cls]++;
+      });
+
+      const gridEl = document.getElementById('classGrid');
+      let gridHTML = '';
+      for (let c = 1; c <= 10; c++) {
+        const isActive = selectedClassFilter === c ? 'active' : '';
+        gridHTML += `
+          <div class="class-box ${isActive}" onclick="setClassFilter(${c})" title="클릭 시 ${c}반 명단만 보기">
+            <span class="c-name">${c}반</span>
+            <span class="c-count">${classCounts[c]}명</span>
+            <span class="c-sub">/ ${CLASS_TOTALS[c]}명</span>
+          </div>
+        `;
+      }
+      gridEl.innerHTML = gridHTML;
+
+      // 출석 명단 테이블 렌더링 (학번 오름차순)
+      let displayList = [...currentList];
+      if (selectedClassFilter !== null) {
+        displayList = displayList.filter(r => r.cls === selectedClassFilter);
+        document.getElementById('listFilterLabel').textContent = `1학년 ${selectedClassFilter}반 출석 명단 (${displayList.length}명)`;
+        document.getElementById('clearFilterBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('listFilterLabel').textContent = `전체 반 출석 명단 (총 ${displayList.length}명 · 학번순)`;
+        document.getElementById('clearFilterBtn').style.display = 'none';
+      }
+
+      displayList.sort((a, b) => a.studentId.localeCompare(b.studentId));
+
+      const tbody = document.getElementById('attendanceTableBody');
+      if (displayList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:20px; color:var(--muted);">해당 조건의 출석 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = displayList.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${r.cls}반</td>
+          <td><strong>${r.studentId}</strong></td>
+          <td><strong>${r.studentName}</strong></td>
+          <td style="color:var(--muted);">${r.timeStr}</td>
+          <td style="color:var(--emerald); font-weight:800;">O</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportToPDF() {
+      const date = document.getElementById('attendDate').value || '날짜미상';
+      const session = document.getElementById('attendSession').value;
+      const filterText = selectedClassFilter !== null ? ` · 1학년 ${selectedClassFilter}반` : ' · 전체 반';
+
+      document.getElementById('printSubTitle').textContent = `일자: ${date} | 구분: ${session}${filterText}`;
+      document.getElementById('printTimestamp').textContent = new Date().toLocaleString('ko-KR');
+
+      const originalTitle = document.title;
+      const suffix = selectedClassFilter !== null ? `_${selectedClassFilter}반` : '_전체';
+      document.title = `1학년_자율학습_출석부_${date}_${session}${suffix}`;
+
+      window.print();
+
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 500);
+    }
+
     function showToast(type, msg) {
       statusToast.className = `status-toast ${type}`;
       statusToast.textContent = msg;
-    }
-
-    function renderRecent() {
-      const listEl = document.getElementById('recentList');
-      document.getElementById('recentCount').textContent = `${recentLogs.length}명`;
-      listEl.innerHTML = recentLogs.map(item => `
-        <li class="recent-item">
-          <span><strong>${item.studentId} ${item.studentName}</strong> (${item.session})</span>
-          <span class="time">${item.timeStr}</span>
-        </li>
-      `).join('');
     }
 
     init();
